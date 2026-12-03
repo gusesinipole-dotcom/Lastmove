@@ -1,0 +1,41 @@
+﻿<Window x:Class="GameWPF.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="HearthClone" Height="600" Width="800"
+        WindowStartupLocation="CenterScreen"
+        Background="#20232A" Foreground="White"
+        ResizeMode="CanMinimize">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="2*"/>
+            <RowDefinition Height="4*"/>
+            <RowDefinition Height="1*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <TextBlock Grid.Row="0" Text="HEARTHCLONE" 
+                   FontSize="48" FontWeight="Bold" 
+                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Foreground="#FFD700"/>
+
+        <!-- Кнопки меню -->
+        <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Width="300">
+            <Button Content="Играть против Бота" Height="50" Margin="0,0,0,15" Click="PlayVsBot_Click"
+                    Background="#3A3F4B" Foreground="White" FontSize="20" BorderThickness="0"/>
+
+            <Button Content="Играть по сети" Height="50" Margin="0,0,0,15" Click="PlayOnline_Click"
+                    Background="#2A2F3B" Foreground="#777" FontSize="20" BorderThickness="0" IsEnabled="False" ToolTip="В разработке"/>
+
+            <Button Content="Настройки" Height="50" Margin="0,0,0,15" Click="Settings_Click"
+                    Background="#3A3F4B" Foreground="White" FontSize="20" BorderThickness="0"/>
+
+            <Button Content="Выйти" Height="50" Click="Exit_Click"
+                    Background="#5B2222" Foreground="White" FontSize="20" BorderThickness="0"/>
+        </StackPanel>
+
+        <!-- Версия -->
+        <TextBlock Grid.Row="2" Text="v0.1 Alpha" 
+                   HorizontalAlignment="Right" VerticalAlignment="Bottom" 
+                   Margin="10" Foreground="#777"/>
+    </Grid>
+</Window>
