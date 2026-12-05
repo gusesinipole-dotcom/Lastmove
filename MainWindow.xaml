@@ -1,7 +1,7 @@
 ﻿<Window x:Class="GameWPF.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="HearthClone" Height="600" Width="800"
+        Title="LastMove" Height="600" Width="800"
         WindowStartupLocation="CenterScreen"
         Background="#20232A" Foreground="White"
         ResizeMode="CanMinimize">
@@ -13,7 +13,7 @@
         </Grid.RowDefinitions>
 
         <!-- Заголовок -->
-        <TextBlock Grid.Row="0" Text="HEARTHCLONE" 
+        <TextBlock Grid.Row="0" Text="LastMove" 
                    FontSize="48" FontWeight="Bold" 
                    HorizontalAlignment="Center" VerticalAlignment="Center"
                    Foreground="#FFD700"/>
