@@ -1,5 +1,4 @@
-﻿using GameWPF.Game;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -8,6 +7,7 @@ using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using GameWPF.Game;
 
 namespace GameWPF.ViewModels
 {
@@ -30,7 +30,6 @@ namespace GameWPF.ViewModels
         private PlayerState Opponent { get { return _engine.State.Player2; } }
         private bool IsMyTurn { get { return _engine.State.CurrentPlayer == Me; } }
 
-        // НОВЫЕ СВОЙСТВА ДЛЯ ИНТЕРФЕЙСА
         public string MyHeroName { get { return Me.Hero.Name; } }
         public string EnemyHeroName { get { return Opponent.Hero.Name; } }
         public string ModifierText { get; private set; }
@@ -44,7 +43,6 @@ namespace GameWPF.ViewModels
             _engine = new GameEngine(modifiers, p1Hero, p2Hero);
             _engine.StateChanged += OnStateChanged;
 
-            // Сохраняем текст модификатора
             if (modifiers != null && modifiers.Count > 0)
                 ModifierText = "Режим: " + modifiers[0].Name + " (" + modifiers[0].Description + ")";
             else
@@ -99,35 +97,70 @@ namespace GameWPF.ViewModels
             _selectedAttackerId = null;
         }
 
+        // ХАРДКОРНЫЙ ИИ
         private async void RunBotTurnAsync()
         {
             await Task.Delay(700);
             var bot = _engine.State.CurrentPlayer;
             if (bot != Opponent) return;
 
+            // 1. Сначала разыгрываем карты (сортируем по стоимости, чтобы сливать ману идеально)
             bool acted = true;
             while (acted && !_engine.State.IsGameOver)
             {
                 acted = false;
-                for (int i = 0; i < bot.Hand.Count; i++)
+
+                var playableCards = bot.Hand.Cards
+                    .Select((card, index) => new { card, index })
+                    .Where(x => bot.CanPlay(x.card.Definition))
+                    .OrderByDescending(x => x.card.Definition.Cost)
+                    .ToList();
+
+                if (playableCards.Count > 0)
                 {
-                    if (bot.CanPlay(bot.Hand.Cards[i].Definition))
-                    {
-                        _engine.PlayCard(i);
-                        acted = true;
-                        await Task.Delay(400);
-                        break;
-                    }
+                    _engine.PlayCard(playableCards.First().index);
+                    acted = true;
+                    await Task.Delay(500);
                 }
             }
 
+            // 2. Атака (умный выбор цели)
             var botBoard = bot.Board.ToList();
             foreach (var minion in botBoard)
             {
                 if (_engine.State.IsGameOver) break;
                 if (!minion.CanAttack) continue;
-                _engine.Attack(minion.Id, Me.Id);
-                await Task.Delay(450);
+
+                var opponent = _engine.State.Player1;
+                var opponentBoard = opponent.Board.ToList();
+                var taunts = opponentBoard.Where(m => m.HasTaunt).ToList();
+
+                if (taunts.Count > 0)
+                {
+                    // Если есть провокаторы, бьем самого слабого по здоровью
+                    var bestTaunt = taunts.OrderBy(m => m.Health).First();
+                    _engine.Attack(minion.Id, bestTaunt.Id);
+                }
+                else
+                {
+                    // Проверяем, можем ли мы убить героя прямо сейчас
+                    int totalLethal = bot.Board.Where(m => m.CanAttack).Sum(m => m.Attack);
+                    if (totalLethal >= opponent.Health)
+                    {
+                        _engine.Attack(minion.Id, opponent.Id);
+                    }
+                    else
+                    {
+                        // Ищем выгодный обмен (убиваем чужого и выживаем сами)
+                        var goodTrade = opponentBoard.FirstOrDefault(m => minion.Attack >= m.Health && minion.Health > m.Attack);
+
+                        if (goodTrade != null)
+                            _engine.Attack(minion.Id, goodTrade.Id);
+                        else
+                            _engine.Attack(minion.Id, opponent.Id); // Иначе бьем в лицо
+                    }
+                }
+                await Task.Delay(600);
             }
 
             if (!_engine.State.IsGameOver)
@@ -192,10 +225,8 @@ namespace GameWPF.ViewModels
                 IsGameOver = false;
             }
 
-            // Обновляем имена героев (на случай если они меняются)
             OnPropertyChanged("MyHeroName");
             OnPropertyChanged("EnemyHeroName");
-
             OnPropertyChanged("MyHealth");
             OnPropertyChanged("MyMana");
             OnPropertyChanged("MyDeck");

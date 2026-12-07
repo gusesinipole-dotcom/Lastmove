@@ -6,7 +6,6 @@ namespace GameWPF.Game
     public class AppSettings
     {
         public int Volume { get; set; }
-        public int BotDifficulty { get; set; }
         public int ScreenMode { get; set; } // 0 - Оконный, 1 - Полноэкранный
 
         private static readonly string FilePath = "settings.xml";
@@ -16,7 +15,6 @@ namespace GameWPF.Game
         public AppSettings()
         {
             Volume = 50;
-            BotDifficulty = 0;
             ScreenMode = 0;
         }
 
@@ -34,7 +32,7 @@ namespace GameWPF.Game
                 }
                 catch
                 {
-                    Current = new AppSettings(); // Если файл битый - сбрасываем
+                    Current = new AppSettings();
                 }
             }
             else

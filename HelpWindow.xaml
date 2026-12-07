@@ -16,19 +16,19 @@
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel>
-                <TextBlock Text="Правила:" FontSize="20" FontWeight="Bold" Margin="0,0,0,10" Foreground="#87CEFA"/>
+                <TextBlock Text="Основные правила:" FontSize="20" FontWeight="Bold" Margin="0,0,0,10" Foreground="#87CEFA"/>
                 <TextBlock TextWrapping="Wrap" FontSize="14" Margin="0,0,0,10">
-                    • <Run FontWeight="Bold">Цель:</Run> Снизить здоровье врага до 0.<LineBreak/>
+                    • <Run FontWeight="Bold">Цель:</Run> Снизить здоровье героя врага до 0.<LineBreak/>
                     • <Run FontWeight="Bold">Мана:</Run> Растет на +2 каждый ход и копится, если вы её не потратили.<LineBreak/>
-                    • <Run FontWeight="Bold">Карты:</Run> Наведите мышку на карту в руке, чтобы прочитать её описание.<LineBreak/>
-                    • <Run FontWeight="Bold">Атака:</Run> Кликните по своему существу, затем по врагу.
+                    • <Run FontWeight="Bold">Карты:</Run> Нажмите ПРАВОЙ кнопкой мыши на карту в руке или на существо на столе, чтобы прочитать её описание.<LineBreak/>
+                    • <Run FontWeight="Bold">Характеристики:</Run> На картах указан урон (⚔ красный) и здоровье (❤ зеленый).
                 </TextBlock>
 
-                <TextBlock Text="Особые механики:" FontSize="20" FontWeight="Bold" Margin="0,10,0,10" Foreground="#87CEFA"/>
+                <TextBlock Text="Как проходит атака:" FontSize="20" FontWeight="Bold" Margin="0,10,0,10" Foreground="#87CEFA"/>
                 <TextBlock TextWrapping="Wrap" FontSize="14" Margin="0,0,0,10">
-                    • <Run FontWeight="Bold">Провокация (Taunt):</Run> Если у врага есть существо с провокацией, вы НЕ МОЖЕТЕ атаковать его героя или других существ. Сначала убейте провокатора!<LineBreak/>
-                    • <Run FontWeight="Bold">АоЕ (Заклинания):</Run> Некоторые спеллы (например, Адское пламя) бьют сразу по всем существам врага.<LineBreak/>
-                    • <Run FontWeight="Bold">Случайные цели:</Run> Цепная молния бьет по 3 случайным целям (может задеть героя).
+                    • Кликните по своему существу (оно подсветится желтым), затем кликните по цели.<LineBreak/>
+                    • <Run FontWeight="Bold" Foreground="#FF6B6B">Обмен уроном:</Run> Если вы атакуете вражеское существо, оно наносит вам ответный удар (одновременно). Вы оба теряете здоровье!<LineBreak/>
+                    • Если вы атакуете <Run FontWeight="Bold">Героя</Run> напрямую, он не может дать сдачи - вы получаете 0 урона в ответ.
                 </TextBlock>
             </StackPanel>
         </ScrollViewer>

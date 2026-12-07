@@ -17,7 +17,6 @@ namespace GameWPF
             _originalScreenMode = AppSettings.Current.ScreenMode;
 
             VolumeSlider.Value = AppSettings.Current.Volume;
-            DifficultyCombo.SelectedIndex = AppSettings.Current.BotDifficulty;
             ScreenCombo.SelectedIndex = _originalScreenMode;
 
             App.ApplyScreenModeToAllWindows();
@@ -29,6 +28,7 @@ namespace GameWPF
             if (!_isInitializing)
             {
                 _isDirty = true;
+
                 if (sender == ScreenCombo)
                 {
                     AppSettings.Current.ScreenMode = ScreenCombo.SelectedIndex;
@@ -40,7 +40,6 @@ namespace GameWPF
         private void Save_Click(object sender, RoutedEventArgs e)
         {
             AppSettings.Current.Volume = (int)VolumeSlider.Value;
-            AppSettings.Current.BotDifficulty = DifficultyCombo.SelectedIndex;
             AppSettings.Current.ScreenMode = ScreenCombo.SelectedIndex;
 
             AppSettings.Save();
