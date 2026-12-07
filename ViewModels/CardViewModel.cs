@@ -10,6 +10,12 @@ namespace GameWPF.ViewModels
         public int Attack { get { return Card.Definition.Attack; } }
         public int Health { get { return Card.Definition.Health; } }
         public bool IsPlayable { get; set; }
+        public string Description { get { return Card.Definition.Text; } }
+
+        // Новые свойства для отображения
+        public bool IsHealing { get { return Card.Definition.IsHealing; } }
+        public string StatIcon { get { return Card.Definition.IsHealing ? "💚 " : "⚔ "; } }
+        public string StatColor { get { return Card.Definition.IsHealing ? "#6BFF6B" : "#FF6B6B"; } }
 
         public CardViewModel(CardInstance card)
         {

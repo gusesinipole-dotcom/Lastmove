@@ -1,10 +1,11 @@
 ﻿<Window x:Class="GameWPF.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Настройки" Height="400" Width="500"
-        WindowStartupLocation="CenterOwner"
+        Title="Last Move - Настройки" Height="400" Width="500"
+        WindowStartupLocation="CenterScreen"
         Background="#20232A" Foreground="White"
-        ResizeMode="NoResize">
+        ResizeMode="CanResize"
+        Closing="Window_Closing">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -16,32 +17,28 @@
         <TextBlock Grid.Row="0" Text="Настройки игры" FontSize="24" FontWeight="Bold" Margin="0,0,0,20"/>
 
         <StackPanel Grid.Row="1">
-            <!-- Громкость -->
             <TextBlock Text="Громкость звука:" Margin="0,10,0,5"/>
-            <Slider Minimum="0" Maximum="100" Value="50" TickFrequency="10" IsSnapToTickEnabled="True" Width="200" HorizontalAlignment="Left"/>
+            <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" TickFrequency="10" IsSnapToTickEnabled="True" Width="200" HorizontalAlignment="Left" ValueChanged="Setting_Changed"/>
 
-            <!-- Сложность -->
             <TextBlock Text="Сложность бота:" Margin="0,20,0,5"/>
-            <ComboBox Width="200" HorizontalAlignment="Left">
-                <ComboBoxItem Content="Легкий" IsSelected="True"/>
+            <ComboBox x:Name="DifficultyCombo" Width="200" HorizontalAlignment="Left" SelectionChanged="Setting_Changed">
+                <ComboBoxItem Content="Легкий"/>
                 <ComboBoxItem Content="Средний"/>
                 <ComboBoxItem Content="Сложный"/>
             </ComboBox>
 
-            <!-- Графика -->
             <TextBlock Text="Режим экрана:" Margin="0,20,0,5"/>
-            <ComboBox Width="200" HorizontalAlignment="Left">
-                <ComboBoxItem Content="Оконный" IsSelected="True"/>
+            <ComboBox x:Name="ScreenCombo" Width="200" HorizontalAlignment="Left" SelectionChanged="Setting_Changed">
+                <ComboBoxItem Content="Оконный"/>
                 <ComboBoxItem Content="Полноэкранный"/>
             </ComboBox>
         </StackPanel>
 
-        <!-- Кнопки -->
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="Сохранить" Width="100" Height="30" Margin="0,0,10,0" Click="Save_Click"
-                    Background="#224422" Foreground="White" BorderThickness="0"/>
-            <Button Content="Отмена" Width="100" Height="30" Click="Cancel_Click"
-                    Background="#3A3F4B" Foreground="White" BorderThickness="0"/>
+                    Background="#224422" Foreground="White"/>
+            <Button Content="Назад" Width="100" Height="30" Click="Cancel_Click"
+                    Background="#3A3F4B" Foreground="White"/>
         </StackPanel>
     </Grid>
 </Window>

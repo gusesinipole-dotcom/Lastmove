@@ -11,16 +11,18 @@ namespace GameWPF.Game
         public int MaxHealth { get; private set; }
         public bool CanAttack { get; set; }
         public bool JustSummoned { get; set; }
+        public bool HasTaunt { get; set; }
 
         public bool IsDead { get { return Health <= 0; } }
 
-        public Minion(CardDefinition def)
+        public Minion(CardDefinition def, int bonusAttack = 0, int bonusHealth = 0)
         {
             Id = Guid.NewGuid();
             Definition = def;
-            Attack = def.Attack;
-            Health = def.Health;
-            MaxHealth = def.Health;
+            Attack = def.Attack + bonusAttack;
+            Health = def.Health + bonusHealth;
+            MaxHealth = def.Health + bonusHealth;
+            HasTaunt = def.HasTaunt;
         }
 
         public void TakeDamage(int amount)

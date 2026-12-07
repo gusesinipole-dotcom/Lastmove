@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.ComponentModel;
 using System.Windows;
 using GameWPF.Game;
 using GameWPF.ViewModels;
@@ -8,32 +9,52 @@ namespace GameWPF
     public partial class GameWindow : Window
     {
         private List<GameModifier> _currentModifiers;
+        private HeroDefinition _playerHero;
+        private HeroDefinition _botHero;
 
-        public GameWindow(List<GameModifier> modifiers = null)
+        public GameWindow(List<GameModifier> modifiers, HeroDefinition p1Hero, HeroDefinition p2Hero)
         {
             InitializeComponent();
             _currentModifiers = modifiers;
-            DataContext = new GameViewModel(_currentModifiers);
+            _playerHero = p1Hero;
+            _botHero = p2Hero;
 
-            if (modifiers != null && modifiers.Count > 0)
-            {
-                ModsText.Text = "Режим: " + modifiers[0].Name + " (" + modifiers[0].Description + ")";
-            }
-            else
-            {
-                ModsText.Text = "Режим: Стандартная игра";
-            }
+            App.ApplyScreenModeToAllWindows();
+            this.Closing += GameWindow_Closing;
+
+            // Теперь ViewModel сама знает про модификаторы и героев
+            DataContext = new GameViewModel(_currentModifiers, _playerHero, _botHero);
+        }
+
+        private void Help_Click(object sender, RoutedEventArgs e)
+        {
+            HelpWindow help = new HelpWindow();
+            help.Owner = this;
+            help.ShowDialog();
+        }
+
+        private void Settings_Click(object sender, RoutedEventArgs e)
+        {
+            SettingsWindow settings = new SettingsWindow();
+            settings.Owner = this;
+            settings.Show();
+            this.Hide();
+        }
+
+        private void GameWindow_Closing(object sender, CancelEventArgs e)
+        {
+            if (Application.Current.MainWindow != null)
+                Application.Current.MainWindow.Show();
         }
 
         private void Restart_Click(object sender, RoutedEventArgs e)
         {
-            DataContext = new GameViewModel(_currentModifiers);
+            // Пересоздаем ViewModel с ТЕМИ ЖЕ модификаторами и героями
+            DataContext = new GameViewModel(_currentModifiers, _playerHero, _botHero);
         }
 
         private void BackToMenu_Click(object sender, RoutedEventArgs e)
         {
-            MainWindow menu = new MainWindow();
-            menu.Show();
             this.Close();
         }
     }

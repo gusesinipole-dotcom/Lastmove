@@ -7,7 +7,6 @@ namespace GameWPF.Game
     public class GameEngine
     {
         public GameState State { get; private set; }
-        public List<GameModifier> ActiveModifiers { get; private set; }
 
         public event Action StateChanged;
         public event Action<Minion> MinionDied;
@@ -15,29 +14,29 @@ namespace GameWPF.Game
         public event Action<PlayerState> CardBurned;
         public event Action<PlayerState> DeckEmpty;
 
-        // НОВОЕ: передаем модификаторы в конструктор
-        public GameEngine(List<GameModifier> modifiers = null)
+        public GameEngine(List<GameModifier> modifiers, HeroDefinition p1Hero, HeroDefinition p2Hero)
         {
-            ActiveModifiers = modifiers ?? new List<GameModifier>();
-
             State = new GameState(
-                new PlayerState("Ты", new Deck(StarterCards.CreateStarterDeck())),
-                new PlayerState("Бот", new Deck(StarterCards.CreateStarterDeck())));
+                new PlayerState("Ты", new Deck(StarterCards.CreateStarterDeck()), p1Hero),
+                new PlayerState("Бот", new Deck(StarterCards.CreateStarterDeck()), p2Hero));
+
+            if (modifiers != null)
+            {
+                foreach (var mod in modifiers)
+                {
+                    mod.Apply(State.Player1, State.Player2);
+                }
+            }
         }
 
         public void StartGame()
         {
-            // НОВОЕ: применяем модификаторы к игрокам
-            foreach (var mod in ActiveModifiers)
-            {
-                mod.Apply(State.Player1, State.Player2);
-            }
-
             State.Player1.Deck.Shuffle();
             State.Player2.Deck.Shuffle();
 
-            for (int i = 0; i < 3; i++) DrawFor(State.Player1);
-            for (int i = 0; i < 3; i++) DrawFor(State.Player2);
+            // Раздача карт (с учетом бонусных карт героя)
+            for (int i = 0; i < 3 + State.Player1.Hero.ExtraCards; i++) DrawFor(State.Player1);
+            for (int i = 0; i < 3 + State.Player2.Hero.ExtraCards; i++) DrawFor(State.Player2);
             DrawFor(State.Player2);
 
             State.CurrentPlayer.StartTurn();
@@ -69,18 +68,66 @@ namespace GameWPF.Game
 
             if (def.Type == CardType.Minion)
             {
-                player.Board.Add(new Minion(def) { CanAttack = false, JustSummoned = true });
+                // ПРИМЕНЯЕМ БАФФЫ ГЕРОЯ К СУЩЕСТВУ
+                player.Board.Add(new Minion(def, player.Hero.MinionAttackBonus, player.Hero.MinionHealthBonus)
+                {
+                    CanAttack = false,
+                    JustSummoned = true
+                });
             }
             else
             {
-                var opponent = State.OtherThan(player);
-                opponent.TakeDamage(def.Attack);
+                ApplySpell(player, def);
             }
 
             CheckDeaths();
             CheckWinCondition();
             RaiseChanged();
             return true;
+        }
+
+        private void ApplySpell(PlayerState caster, CardDefinition def)
+        {
+            var opponent = State.OtherThan(caster);
+            var random = new Random();
+
+            int amount = def.Attack;
+            if (!def.IsHealing) amount += caster.Hero.BonusSpellDamage;
+
+            if (def.IsHealing)
+            {
+                caster.Heal(amount);
+                return;
+            }
+
+            var tauntTargets = opponent.Board.Where(m => m.HasTaunt).ToList();
+
+            if (def.SpellTargets == 1)
+            {
+                if (tauntTargets.Count > 0)
+                    tauntTargets[0].TakeDamage(amount);
+                else
+                    opponent.TakeDamage(amount);
+            }
+            else if (def.SpellTargets == 3)
+            {
+                var targets = new List<object>();
+                targets.AddRange(tauntTargets);
+                var others = opponent.Board.Where(m => !m.HasTaunt).Cast<object>().ToList();
+                others.Add(opponent);
+                targets.AddRange(others.OrderBy(x => random.Next()).ToList());
+
+                foreach (var target in targets.Take(3))
+                {
+                    if (target is Minion m) m.TakeDamage(amount);
+                    else if (target is PlayerState p) p.TakeDamage(amount);
+                }
+            }
+            else if (def.SpellTargets == 7)
+            {
+                opponent.TakeDamage(amount);
+                foreach (var m in opponent.Board) m.TakeDamage(amount);
+            }
         }
 
         public bool Attack(Guid attackerId, Guid targetId)
@@ -92,16 +139,29 @@ namespace GameWPF.Game
             var attacker = player.Board.FirstOrDefault(m => m.Id == attackerId);
             if (attacker == null || !attacker.CanAttack || attacker.JustSummoned) return false;
 
-            if (targetId == opponent.Id)
+            var tauntMinions = opponent.Board.Where(m => m.HasTaunt).ToList();
+            if (tauntMinions.Count > 0)
             {
-                opponent.TakeDamage(attacker.Attack);
+                if (targetId == opponent.Id) return false;
+                var tauntTarget = tauntMinions.FirstOrDefault(m => m.Id == targetId);
+                if (tauntTarget == null) return false;
+
+                attacker.TakeDamage(tauntTarget.Attack);
+                tauntTarget.TakeDamage(attacker.Attack);
             }
             else
             {
-                var target = opponent.Board.FirstOrDefault(m => m.Id == targetId);
-                if (target == null) return false;
-                attacker.TakeDamage(target.Attack);
-                target.TakeDamage(attacker.Attack);
+                if (targetId == opponent.Id)
+                {
+                    opponent.TakeDamage(attacker.Attack);
+                }
+                else
+                {
+                    var target = opponent.Board.FirstOrDefault(m => m.Id == targetId);
+                    if (target == null) return false;
+                    attacker.TakeDamage(target.Attack);
+                    target.TakeDamage(attacker.Attack);
+                }
             }
 
             attacker.CanAttack = false;
@@ -117,7 +177,13 @@ namespace GameWPF.Game
             State.CurrentPlayer.EndTurn();
             State.SwitchPlayer();
             State.CurrentPlayer.StartTurn();
-            DrawFor(State.CurrentPlayer);
+
+            // ДОБОР КАРТ (с учетом бонусов героя)
+            for (int i = 0; i <= State.CurrentPlayer.Hero.ExtraDrawPerTurn; i++)
+            {
+                DrawFor(State.CurrentPlayer);
+            }
+
             RaiseChanged();
         }
 

@@ -30,16 +30,25 @@ namespace GameWPF.ViewModels
         private PlayerState Opponent { get { return _engine.State.Player2; } }
         private bool IsMyTurn { get { return _engine.State.CurrentPlayer == Me; } }
 
-        // НОВОЕ: конструктор теперь принимает список модификаторов
-        public GameViewModel(List<GameModifier> modifiers = null)
+        // НОВЫЕ СВОЙСТВА ДЛЯ ИНТЕРФЕЙСА
+        public string MyHeroName { get { return Me.Hero.Name; } }
+        public string EnemyHeroName { get { return Opponent.Hero.Name; } }
+        public string ModifierText { get; private set; }
+
+        public GameViewModel(List<GameModifier> modifiers, HeroDefinition p1Hero, HeroDefinition p2Hero)
         {
             MyHand = new ObservableCollection<CardViewModel>();
             MyBoard = new ObservableCollection<MinionViewModel>();
             EnemyBoard = new ObservableCollection<MinionViewModel>();
 
-            // Передаем модификаторы в движок
-            _engine = new GameEngine(modifiers);
+            _engine = new GameEngine(modifiers, p1Hero, p2Hero);
             _engine.StateChanged += OnStateChanged;
+
+            // Сохраняем текст модификатора
+            if (modifiers != null && modifiers.Count > 0)
+                ModifierText = "Режим: " + modifiers[0].Name + " (" + modifiers[0].Description + ")";
+            else
+                ModifierText = "Режим: Стандартная игра";
 
             PlayCardCommand = new RelayCommand<CardViewModel>(PlayCard, _ => IsMyTurn && !_engine.State.IsGameOver);
             EndTurnCommand = new RelayCommand(EndTurn, () => IsMyTurn && !_engine.State.IsGameOver);
@@ -169,9 +178,23 @@ namespace GameWPF.ViewModels
             EnemyDeck = Opponent.Deck.Count;
 
             if (_engine.State.IsGameOver)
-                StatusText = "Игра окончена. Победитель: " + (_engine.State.Winner != null ? _engine.State.Winner.Name : "");
+            {
+                StatusText = "Игра окончена.";
+                IsGameOver = true;
+                if (_engine.State.Winner != null && _engine.State.Winner.Name == "Ты")
+                    WinnerMessage = "ПОБЕДА!";
+                else
+                    WinnerMessage = "ПОРАЖЕНИЕ...";
+            }
             else
+            {
                 StatusText = "Ход " + _engine.State.TurnNumber + " — " + _engine.State.CurrentPlayer.Name;
+                IsGameOver = false;
+            }
+
+            // Обновляем имена героев (на случай если они меняются)
+            OnPropertyChanged("MyHeroName");
+            OnPropertyChanged("EnemyHeroName");
 
             OnPropertyChanged("MyHealth");
             OnPropertyChanged("MyMana");
@@ -184,24 +207,22 @@ namespace GameWPF.ViewModels
 
         private int _myHealth;
         public int MyHealth { get { return _myHealth; } set { _myHealth = value; OnPropertyChanged(); } }
-
         private int _enemyHealth;
         public int EnemyHealth { get { return _enemyHealth; } set { _enemyHealth = value; OnPropertyChanged(); } }
-
         private string _myMana;
         public string MyMana { get { return _myMana; } set { _myMana = value; OnPropertyChanged(); } }
-
         private string _enemyMana;
         public string EnemyMana { get { return _enemyMana; } set { _enemyMana = value; OnPropertyChanged(); } }
-
         private int _myDeck;
         public int MyDeck { get { return _myDeck; } set { _myDeck = value; OnPropertyChanged(); } }
-
         private int _enemyDeck;
         public int EnemyDeck { get { return _enemyDeck; } set { _enemyDeck = value; OnPropertyChanged(); } }
-
         private string _statusText;
         public string StatusText { get { return _statusText; } set { _statusText = value; OnPropertyChanged(); } }
+        private bool _isGameOver;
+        public bool IsGameOver { get { return _isGameOver; } set { _isGameOver = value; OnPropertyChanged(); } }
+        private string _winnerMessage;
+        public string WinnerMessage { get { return _winnerMessage; } set { _winnerMessage = value; OnPropertyChanged(); } }
 
         public event PropertyChangedEventHandler PropertyChanged;
         private void OnPropertyChanged([CallerMemberName] string name = null)

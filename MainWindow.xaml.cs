@@ -1,4 +1,6 @@
-﻿using System.Windows;
+﻿using System.ComponentModel;
+using System.Windows;
+using GameWPF.Game;
 
 namespace GameWPF
 {
@@ -7,12 +9,22 @@ namespace GameWPF
         public MainWindow()
         {
             InitializeComponent();
+
+            Application.Current.MainWindow = this;
+            this.Closing += MainWindow_Closing;
+            App.ApplyScreenModeToAllWindows();
+        }
+
+        private void MainWindow_Closing(object sender, CancelEventArgs e)
+        {
+            Application.Current.Shutdown();
         }
 
         private void PlayVsBot_Click(object sender, RoutedEventArgs e)
         {
-            ModifierSelectionWindow modWindow = new ModifierSelectionWindow();
-            modWindow.Show();
+            // Теперь открываем окно выбора героя
+            HeroSelectionWindow heroWindow = new HeroSelectionWindow();
+            heroWindow.Show();
             this.Hide();
         }
 
@@ -25,12 +37,24 @@ namespace GameWPF
         {
             SettingsWindow settings = new SettingsWindow();
             settings.Owner = this;
-            settings.ShowDialog();
+            settings.Show();
+            this.Hide();
+        }
+
+        private void Help_Click(object sender, RoutedEventArgs e)
+        {
+            HelpWindow help = new HelpWindow();
+            help.Owner = this;
+            help.ShowDialog();
         }
 
         private void Exit_Click(object sender, RoutedEventArgs e)
         {
-            Application.Current.Shutdown();
+            MessageBoxResult result = MessageBox.Show("Вы точно хотите выйти из Last Move?", "Подтверждение выхода", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (result == MessageBoxResult.Yes)
+            {
+                Application.Current.Shutdown();
+            }
         }
     }
 }

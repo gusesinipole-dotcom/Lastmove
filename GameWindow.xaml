@@ -2,173 +2,228 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:GameWPF.ViewModels"
-        Title="LastMove" Height="800" Width="1200"
+        Title="Last Move - Бой" Height="800" Width="1200"
         WindowStartupLocation="CenterScreen"
-        Background="#20232A" Foreground="White">
-	<Window.Resources>
-		<Style TargetType="Button">
-			<Setter Property="Foreground" Value="White"/>
-			<Setter Property="Background" Value="#3A3F4B"/>
-			<Setter Property="BorderBrush" Value="#555"/>
-			<Setter Property="Margin" Value="2"/>
-		</Style>
-	</Window.Resources>
+        Background="#20232A" Foreground="White"
+        ResizeMode="CanResize">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#3A3F4B"/>
+            <Setter Property="BorderBrush" Value="#555"/>
+            <Setter Property="Margin" Value="2"/>
+        </Style>
+    </Window.Resources>
 
-	<Grid Margin="10">
-		<Grid.RowDefinitions>
-			<RowDefinition Height="Auto"/>
-			<RowDefinition Height="Auto"/>
-			<RowDefinition Height="*"/>
-			<RowDefinition Height="*"/>
-			<RowDefinition Height="Auto"/>
-			<RowDefinition Height="Auto"/>
-			<RowDefinition Height="Auto"/>
-		</Grid.RowDefinitions>
+    <Grid>
+        <Grid Margin="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-		<!-- Верхняя панель с кнопками -->
-		<StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,10">
-			<Button Content="Рестарт" Width="100" Height="30" Click="Restart_Click" Background="#3A3F4B"/>
-			<Button Content="В главное меню" Width="150" Height="30" Click="BackToMenu_Click" Background="#5B2222"/>
-		</StackPanel>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,10">
+                <Button Content="Справка" Width="100" Height="30" Click="Help_Click" Background="#4B3F3A"/>
+                <Button Content="Настройки" Width="100" Height="30" Click="Settings_Click" Background="#3A3F4B"/>
+                <Button Content="Рестарт" Width="100" Height="30" Click="Restart_Click" Background="#3A3F4B"/>
+                <Button Content="В главное меню" Width="150" Height="30" Click="BackToMenu_Click" Background="#5B2222"/>
+            </StackPanel>
 
-		<!-- Панель врага -->
-		<StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,6">
-			<Button Width="160" Height="60" Command="{Binding ClickEnemyHeroCommand}"
-                    Background="#5B2222">
-				<StackPanel>
-					<TextBlock Text="Враг (бот)" HorizontalAlignment="Center"/>
-					<TextBlock Text="{Binding EnemyHealth, StringFormat=HP: {0}}"
-                               HorizontalAlignment="Center" FontWeight="Bold"/>
-				</StackPanel>
-			</Button>
-			<TextBlock Text="{Binding EnemyMana, StringFormat=Мана: {0}}" VerticalAlignment="Center" Margin="10,0"/>
-			<TextBlock Text="{Binding EnemyDeck, StringFormat=Колода: {0}}" VerticalAlignment="Center" Margin="10,0"/>
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,6">
+                <!-- ВРАГ (Имя героя и HP) -->
+                <Button Width="160" Height="70" Command="{Binding ClickEnemyHeroCommand}" Background="#5B2222">
+                    <StackPanel>
+                        <TextBlock Text="{Binding EnemyHeroName}" HorizontalAlignment="Center" FontWeight="Bold" Foreground="#FFD700" FontSize="14"/>
+                        <TextBlock Text="{Binding EnemyHealth, StringFormat=HP: {0}}" HorizontalAlignment="Center" FontWeight="Bold" FontSize="16"/>
+                    </StackPanel>
+                </Button>
+                <TextBlock Text="{Binding EnemyMana, StringFormat=Мана: {0}}" Foreground="#00BFFF" FontWeight="Bold" FontSize="16" VerticalAlignment="Center" Margin="10,0"/>
+                <TextBlock Text="{Binding EnemyDeck, StringFormat=Колода: {0}}" VerticalAlignment="Center" Margin="10,0"/>
+                <StackPanel VerticalAlignment="Center" Margin="30,0">
+                    <TextBlock Text="{Binding StatusText}" FontStyle="Italic" FontSize="16" Foreground="#87CEFA"/>
+                    <!-- Текст модификатора -->
+                    <TextBlock Text="{Binding ModifierText}" FontSize="12" Foreground="#AAA" Margin="0,2,0,0"/>
+                </StackPanel>
+            </StackPanel>
 
-			<!-- Блок со статусом и правилами -->
-			<StackPanel VerticalAlignment="Center" Margin="30,0">
-				<TextBlock Text="{Binding StatusText}" FontStyle="Italic" FontSize="16" Foreground="#87CEFA"/>
-				<TextBlock x:Name="ModsText" FontSize="12" Foreground="#AAA" Margin="0,2,0,0"/>
-			</StackPanel>
-		</StackPanel>
+            <!-- Вражеский стол -->
+            <Border Grid.Row="2" BorderBrush="#444" BorderThickness="1" Margin="0,4">
+                <ItemsControl ItemsSource="{Binding EnemyBoard}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:MinionViewModel}">
+                            <Button Height="90" Margin="4" Command="{Binding DataContext.ClickEnemyMinionCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                <Button.ContextMenu>
+                                    <ContextMenu Background="#20232A" BorderBrush="#FFD700" BorderThickness="2">
+                                        <Border Margin="10" MaxWidth="250">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="Bold" Foreground="#FFD700" FontSize="18" Margin="0,0,0,5"/>
+                                                <TextBlock Text="{Binding Description}" Foreground="White" TextWrapping="Wrap" FontSize="14"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" HorizontalAlignment="Center" Margin="0,0,0,5"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Foreground="#FF6B6B" FontWeight="Bold" FontSize="16" Margin="0,0,10,0"><Run Text="⚔ "/><Run Text="{Binding Attack, Mode=OneWay}"/></TextBlock>
+                                        <TextBlock Foreground="#6BFF6B" FontWeight="Bold" FontSize="16"><Run Text="❤ "/><Run Text="{Binding Health, Mode=OneWay}"/></TextBlock>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
 
-		<!-- Стол врага -->
-		<Border Grid.Row="2" BorderBrush="#444" BorderThickness="1" Margin="0,4">
-			<ItemsControl ItemsSource="{Binding EnemyBoard}">
-				<ItemsControl.ItemsPanel>
-					<ItemsPanelTemplate>
-						<UniformGrid Rows="1"/>
-					</ItemsPanelTemplate>
-				</ItemsControl.ItemsPanel>
-				<ItemsControl.ItemTemplate>
-					<DataTemplate DataType="{x:Type vm:MinionViewModel}">
-						<Button Height="90" Margin="4"
-                                Command="{Binding DataContext.ClickEnemyMinionCommand,
-                                          RelativeSource={RelativeSource AncestorType=Window}}"
-                                CommandParameter="{Binding}">
-							<StackPanel>
-								<TextBlock Text="{Binding Name}" HorizontalAlignment="Center"/>
-								<TextBlock HorizontalAlignment="Center" FontWeight="Bold">
-									<Run Text="{Binding Attack, Mode=OneWay}"/>
-									<Run Text="/"/>
-									<Run Text="{Binding Health, Mode=OneWay}"/>
-								</TextBlock>
-							</StackPanel>
-						</Button>
-					</DataTemplate>
-				</ItemsControl.ItemTemplate>
-			</ItemsControl>
-		</Border>
+            <!-- Мой стол -->
+            <Border Grid.Row="3" BorderBrush="#444" BorderThickness="1" Margin="0,4">
+                <ItemsControl ItemsSource="{Binding MyBoard}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:MinionViewModel}">
+                            <Button Height="90" Margin="4" Command="{Binding DataContext.ClickMyMinionCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                <Button.ContextMenu>
+                                    <ContextMenu Background="#20232A" BorderBrush="#FFD700" BorderThickness="2">
+                                        <Border Margin="10" MaxWidth="250">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="Bold" Foreground="#FFD700" FontSize="18" Margin="0,0,0,5"/>
+                                                <TextBlock Text="{Binding Description}" Foreground="White" TextWrapping="Wrap" FontSize="14"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="BorderBrush" Value="Yellow"/>
+                                                <Setter Property="BorderThickness" Value="2"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" HorizontalAlignment="Center" Margin="0,0,0,5"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Foreground="#FF6B6B" FontWeight="Bold" FontSize="16" Margin="0,0,10,0"><Run Text="⚔ "/><Run Text="{Binding Attack, Mode=OneWay}"/></TextBlock>
+                                        <TextBlock Foreground="#6BFF6B" FontWeight="Bold" FontSize="16"><Run Text="❤ "/><Run Text="{Binding Health, Mode=OneWay}"/></TextBlock>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
 
-		<!-- Мой стол -->
-		<Border Grid.Row="3" BorderBrush="#444" BorderThickness="1" Margin="0,4">
-			<ItemsControl ItemsSource="{Binding MyBoard}">
-				<ItemsControl.ItemsPanel>
-					<ItemsPanelTemplate>
-						<UniformGrid Rows="1"/>
-					</ItemsPanelTemplate>
-				</ItemsControl.ItemsPanel>
-				<ItemsControl.ItemTemplate>
-					<DataTemplate DataType="{x:Type vm:MinionViewModel}">
-						<Button Height="90" Margin="4"
-                                Command="{Binding DataContext.ClickMyMinionCommand,
-                                          RelativeSource={RelativeSource AncestorType=Window}}"
-                                CommandParameter="{Binding}">
-							<Button.Style>
-								<Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-									<Style.Triggers>
-										<DataTrigger Binding="{Binding IsSelected}" Value="True">
-											<Setter Property="BorderBrush" Value="Yellow"/>
-											<Setter Property="BorderThickness" Value="2"/>
-										</DataTrigger>
-									</Style.Triggers>
-								</Style>
-							</Button.Style>
-							<StackPanel>
-								<TextBlock Text="{Binding Name}" HorizontalAlignment="Center"/>
-								<TextBlock HorizontalAlignment="Center" FontWeight="Bold">
-									<Run Text="{Binding Attack, Mode=OneWay}"/>
-									<Run Text="/"/>
-									<Run Text="{Binding Health, Mode=OneWay}"/>
-								</TextBlock>
-							</StackPanel>
-						</Button>
-					</DataTemplate>
-				</ItemsControl.ItemTemplate>
-			</ItemsControl>
-		</Border>
+            <!-- МОЙ ГЕРОЙ (Имя героя и HP) -->
+            <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,6">
+                <Button Width="160" Height="70" Background="#224422" IsHitTestVisible="False">
+                    <StackPanel>
+                        <TextBlock Text="{Binding MyHeroName}" HorizontalAlignment="Center" FontWeight="Bold" Foreground="#FFD700" FontSize="14"/>
+                        <TextBlock Text="{Binding MyHealth, StringFormat=HP: {0}}" HorizontalAlignment="Center" FontWeight="Bold" FontSize="16"/>
+                    </StackPanel>
+                </Button>
+                <TextBlock Text="{Binding MyMana, StringFormat=Мана: {0}}" Foreground="#00BFFF" FontWeight="Bold" FontSize="16" VerticalAlignment="Center" Margin="10,0"/>
+                <TextBlock Text="{Binding MyDeck, StringFormat=Колода: {0}}" VerticalAlignment="Center" Margin="10,0"/>
+            </StackPanel>
 
-		<!-- Мой герой -->
-		<StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,6">
-			<Button Width="160" Height="60" Background="#224422" IsHitTestVisible="False">
-				<StackPanel>
-					<TextBlock Text="Ты" HorizontalAlignment="Center"/>
-					<TextBlock Text="{Binding MyHealth, StringFormat=HP: {0}}"
-                               HorizontalAlignment="Center" FontWeight="Bold"/>
-				</StackPanel>
-			</Button>
-			<TextBlock Text="{Binding MyMana, StringFormat=Мана: {0}}" VerticalAlignment="Center" Margin="10,0"/>
-			<TextBlock Text="{Binding MyDeck, StringFormat=Колода: {0}}" VerticalAlignment="Center" Margin="10,0"/>
-		</StackPanel>
+            <!-- Рука -->
+            <Border Grid.Row="5" BorderBrush="#444" BorderThickness="1">
+                <ItemsControl ItemsSource="{Binding MyHand}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:CardViewModel}">
+                            <Button Height="130" Margin="4" Command="{Binding DataContext.PlayCardCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                <Button.ContextMenu>
+                                    <ContextMenu Background="#20232A" BorderBrush="#FFD700" BorderThickness="2">
+                                        <Border Margin="10" MaxWidth="250">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="Bold" Foreground="#FFD700" FontSize="18" Margin="0,0,0,5"/>
+                                                <TextBlock Text="{Binding Description}" Foreground="White" TextWrapping="Wrap" FontSize="14"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsPlayable}" Value="False">
+                                                <Setter Property="Opacity" Value="0.45"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Cost, StringFormat='Мана: {0}'}" HorizontalAlignment="Left" FontWeight="Bold" Foreground="#00BFFF"/>
+                                    <TextBlock Text="{Binding Name}" HorizontalAlignment="Center" Margin="0,10,0,10"/>
 
-		<!-- Рука -->
-		<Border Grid.Row="5" BorderBrush="#444" BorderThickness="1">
-			<ItemsControl ItemsSource="{Binding MyHand}">
-				<ItemsControl.ItemsPanel>
-					<ItemsPanelTemplate>
-						<UniformGrid Rows="1"/>
-					</ItemsPanelTemplate>
-				</ItemsControl.ItemsPanel>
-				<ItemsControl.ItemTemplate>
-					<DataTemplate DataType="{x:Type vm:CardViewModel}">
-						<Button Height="130" Margin="4"
-                                Command="{Binding DataContext.PlayCardCommand,
-                                          RelativeSource={RelativeSource AncestorType=Window}}"
-                                CommandParameter="{Binding}">
-							<Button.Style>
-								<Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-									<Style.Triggers>
-										<DataTrigger Binding="{Binding IsPlayable}" Value="False">
-											<Setter Property="Opacity" Value="0.45"/>
-										</DataTrigger>
-									</Style.Triggers>
-								</Style>
-							</Button.Style>
-							<StackPanel>
-								<TextBlock Text="{Binding Cost, StringFormat='Мана: {0}'}"
-                                           HorizontalAlignment="Left" FontWeight="Bold" Foreground="#87CEFA"/>
-								<TextBlock Text="{Binding Name}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
-								<TextBlock Text="{Binding Attack, Mode=OneWay}" HorizontalAlignment="Center" Margin="0,10,0,0" FontWeight="Bold" Foreground="#FF6B6B"/>
-								<TextBlock Text="{Binding Health, Mode=OneWay}" HorizontalAlignment="Center" FontWeight="Bold" Foreground="#6BFF6B"/>
-							</StackPanel>
-						</Button>
-					</DataTemplate>
-				</ItemsControl.ItemTemplate>
-			</ItemsControl>
-		</Border>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Foreground="{Binding StatColor}" FontWeight="Bold" FontSize="16" Margin="0,0,10,0">
+                                            <Run Text="{Binding StatIcon, Mode=OneWay}"/><Run Text="{Binding Attack, Mode=OneWay}"/>
+                                        </TextBlock>
 
-		<!-- Кнопка конца хода -->
-		<StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
-			<Button Content="Конец хода" Width="140" Height="40" Command="{Binding EndTurnCommand}" Background="#2A4B3B"/>
-		</StackPanel>
-	</Grid>
+                                        <TextBlock Foreground="#6BFF6B" FontWeight="Bold" FontSize="16">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsHealing}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                            <Run Text="❤ "/><Run Text="{Binding Health, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+
+            <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                <Button Content="Конец хода" Width="140" Height="40" Command="{Binding EndTurnCommand}" Background="#2A4B3B"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Экран победы -->
+        <Grid Background="#CC000000">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsGameOver}" Value="False">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="{Binding WinnerMessage}" FontFamily="Impact" FontSize="72" Foreground="#FFD700" HorizontalAlignment="Center" Margin="0,0,0,30"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button Content="Рестарт" Width="150" Height="50" Click="Restart_Click" Background="#3A3F4B" Foreground="White" FontSize="20" Margin="0,0,20,0"/>
+                    <Button Content="В главное меню" Width="150" Height="50" Click="BackToMenu_Click" Background="#5B2222" Foreground="White" FontSize="20"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Grid>
 </Window>

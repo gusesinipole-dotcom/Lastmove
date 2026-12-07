@@ -11,6 +11,9 @@ namespace GameWPF.ViewModels
         public int Health { get { return Minion.Health; } }
         public bool CanAttack { get { return Minion.CanAttack && !Minion.JustSummoned; } }
 
+        // ЭТО СВОЙСТВО НУЖНО ДЛЯ ПРАВОГО КЛИКА
+        public string Description { get { return Minion.Definition.Text; } }
+
         private bool _isSelected;
         public bool IsSelected
         {
