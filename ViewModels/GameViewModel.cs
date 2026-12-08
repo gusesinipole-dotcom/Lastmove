@@ -97,19 +97,19 @@ namespace GameWPF.ViewModels
             _selectedAttackerId = null;
         }
 
-        // ХАРДКОРНЫЙ ИИ
+        // УМНЫЙ БОТ
         private async void RunBotTurnAsync()
         {
-            await Task.Delay(700);
+            await Task.Delay(800);
             var bot = _engine.State.CurrentPlayer;
+            var enemy = _engine.State.Player1;
             if (bot != Opponent) return;
 
-            // 1. Сначала разыгрываем карты (сортируем по стоимости, чтобы сливать ману идеально)
+            // 1. Разыгрываем карты (сливаем ману)
             bool acted = true;
             while (acted && !_engine.State.IsGameOver)
             {
                 acted = false;
-
                 var playableCards = bot.Hand.Cards
                     .Select((card, index) => new { card, index })
                     .Where(x => bot.CanPlay(x.card.Definition))
@@ -124,41 +124,46 @@ namespace GameWPF.ViewModels
                 }
             }
 
-            // 2. Атака (умный выбор цели)
+            // 2. Атака
             var botBoard = bot.Board.ToList();
             foreach (var minion in botBoard)
             {
                 if (_engine.State.IsGameOver) break;
                 if (!minion.CanAttack) continue;
 
-                var opponent = _engine.State.Player1;
-                var opponentBoard = opponent.Board.ToList();
-                var taunts = opponentBoard.Where(m => m.HasTaunt).ToList();
+                var enemyBoard = enemy.Board.ToList();
+                var taunts = enemyBoard.Where(m => m.HasTaunt).ToList();
+
+                // Проверка на летальный исход
+                int totalAttack = bot.Board.Where(m => m.CanAttack).Sum(m => m.Attack);
+                if (taunts.Count == 0 && totalAttack >= enemy.Health)
+                {
+                    _engine.Attack(minion.Id, enemy.Id);
+                    await Task.Delay(600);
+                    continue;
+                }
 
                 if (taunts.Count > 0)
                 {
-                    // Если есть провокаторы, бьем самого слабого по здоровью
-                    var bestTaunt = taunts.OrderBy(m => m.Health).First();
-                    _engine.Attack(minion.Id, bestTaunt.Id);
+                    // Выгодный размен с провокатором
+                    var safeTrade = taunts.FirstOrDefault(t => minion.Attack >= t.Health && minion.Health > t.Attack);
+                    if (safeTrade != null) _engine.Attack(minion.Id, safeTrade.Id);
+                    else
+                    {
+                        var weakestTaunt = taunts.OrderBy(t => t.Health).First();
+                        _engine.Attack(minion.Id, weakestTaunt.Id);
+                    }
                 }
                 else
                 {
-                    // Проверяем, можем ли мы убить героя прямо сейчас
-                    int totalLethal = bot.Board.Where(m => m.CanAttack).Sum(m => m.Attack);
-                    if (totalLethal >= opponent.Health)
-                    {
-                        _engine.Attack(minion.Id, opponent.Id);
-                    }
-                    else
-                    {
-                        // Ищем выгодный обмен (убиваем чужого и выживаем сами)
-                        var goodTrade = opponentBoard.FirstOrDefault(m => minion.Attack >= m.Health && minion.Health > m.Attack);
+                    // Выгодный размен с обычным юнитом
+                    var bestTrade = enemyBoard
+                        .Where(m => minion.Attack >= m.Health && minion.Health > m.Attack)
+                        .OrderByDescending(m => m.Attack)
+                        .FirstOrDefault();
 
-                        if (goodTrade != null)
-                            _engine.Attack(minion.Id, goodTrade.Id);
-                        else
-                            _engine.Attack(minion.Id, opponent.Id); // Иначе бьем в лицо
-                    }
+                    if (bestTrade != null) _engine.Attack(minion.Id, bestTrade.Id);
+                    else _engine.Attack(minion.Id, enemy.Id);
                 }
                 await Task.Delay(600);
             }
@@ -214,10 +219,7 @@ namespace GameWPF.ViewModels
             {
                 StatusText = "Игра окончена.";
                 IsGameOver = true;
-                if (_engine.State.Winner != null && _engine.State.Winner.Name == "Ты")
-                    WinnerMessage = "ПОБЕДА!";
-                else
-                    WinnerMessage = "ПОРАЖЕНИЕ...";
+                WinnerMessage = (_engine.State.Winner != null && _engine.State.Winner.Name == "Ты") ? "ПОБЕДА!" : "ПОРАЖЕНИЕ...";
             }
             else
             {

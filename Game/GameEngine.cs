@@ -34,9 +34,11 @@ namespace GameWPF.Game
             State.Player1.Deck.Shuffle();
             State.Player2.Deck.Shuffle();
 
-            // Раздача карт (с учетом бонусных карт героя)
-            for (int i = 0; i < 3 + State.Player1.Hero.ExtraCards; i++) DrawFor(State.Player1);
-            for (int i = 0; i < 3 + State.Player2.Hero.ExtraCards; i++) DrawFor(State.Player2);
+            // ИЗМЕНЕНО: Теперь раздаем по 1 карте в начале (было 3)
+            for (int i = 0; i < 1 + State.Player1.Hero.ExtraCards; i++) DrawFor(State.Player1);
+
+            // Бот (второй игрок) получает 1 карту + 1 компенсацию за то, что ходит вторым
+            for (int i = 0; i < 1 + State.Player2.Hero.ExtraCards; i++) DrawFor(State.Player2);
             DrawFor(State.Player2);
 
             State.CurrentPlayer.StartTurn();
@@ -68,7 +70,6 @@ namespace GameWPF.Game
 
             if (def.Type == CardType.Minion)
             {
-                // ПРИМЕНЯЕМ БАФФЫ ГЕРОЯ К СУЩЕСТВУ
                 player.Board.Add(new Minion(def, player.Hero.MinionAttackBonus, player.Hero.MinionHealthBonus)
                 {
                     CanAttack = false,
@@ -178,7 +179,7 @@ namespace GameWPF.Game
             State.SwitchPlayer();
             State.CurrentPlayer.StartTurn();
 
-            // ДОБОР КАРТ (с учетом бонусов героя)
+            // Добор карт (с учетом бонусов героя)
             for (int i = 0; i <= State.CurrentPlayer.Hero.ExtraDrawPerTurn; i++)
             {
                 DrawFor(State.CurrentPlayer);

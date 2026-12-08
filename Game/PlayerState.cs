@@ -14,12 +14,12 @@ namespace GameWPF.Game
 
         public int Mana { get; set; }
         public int MaxMana { get; set; }
+        public int ManaCap { get; set; } // НОВОЕ: лимит, выше которого мана не растет
 
         public Deck Deck { get; private set; }
         public Hand Hand { get; private set; }
         public List<Minion> Board { get; private set; }
 
-        // НОВЫЙ ФЛАГ: проверяем, первый ли это ход
         public bool IsFirstTurn { get; set; } = true;
 
         public bool IsDead { get { return Health <= 0; } }
@@ -35,6 +35,7 @@ namespace GameWPF.Game
 
             MaxMana = hero.StartingMana;
             Mana = hero.StartingMana;
+            ManaCap = 10; // По умолчанию мана растет до 10
 
             Deck = deck;
             Hand = new Hand();
@@ -56,23 +57,20 @@ namespace GameWPF.Game
 
         public void StartTurn()
         {
-            // Если это самый первый ход в игре, мы НЕ прибавляем ману от способности героя.
-            // Мы оставляем ровно столько, сколько дал модификатор (или база героя).
+            // На первом ходу мы просто применяем лимит (ManaCap), но НЕ прибавляем ману от героя
             if (IsFirstTurn)
             {
                 IsFirstTurn = false;
-                // Просто на всякий случай ограничиваем максимумом
-                MaxMana = Math.Min(MaxMana, 10);
-                Mana = Math.Min(Mana, 10);
+                MaxMana = Math.Min(MaxMana, ManaCap);
+                Mana = Math.Min(Mana, ManaCap);
             }
             else
             {
-                // Со второго хода мана растет как положено
-                MaxMana = Math.Min(MaxMana + Hero.ManaGrowth, 10);
-                Mana = Math.Min(Mana + Hero.ManaGrowth, 10);
+                // На последующих ходах мана растет, но строго упирается в ManaCap
+                MaxMana = Math.Min(MaxMana + Hero.ManaGrowth, ManaCap);
+                Mana = Math.Min(Mana + Hero.ManaGrowth, ManaCap);
             }
 
-            // Лечение (например, Жрец лечится даже в первый ход, это нормально)
             if (Hero.HealPerTurn > 0)
             {
                 Heal(Hero.HealPerTurn);
