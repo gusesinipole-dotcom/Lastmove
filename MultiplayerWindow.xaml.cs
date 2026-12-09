@@ -12,16 +12,13 @@ namespace GameWPF
         {
             InitializeComponent();
             App.ApplyScreenModeToAllWindows();
-            Closing += (s, e) => { if (Application.Current.MainWindow != null) Application.Current.MainWindow.Show(); };
         }
 
         private void Host_Click(object sender, RoutedEventArgs e)
         {
             StatusText.Text = "Ожидание клиента...";
-
             _network.OnClientConnected -= HandleClientConnected;
             _network.OnClientConnected += HandleClientConnected;
-
             _network.StartHost(8888);
         }
 
@@ -31,7 +28,7 @@ namespace GameWPF
             Dispatcher.Invoke(() => {
                 HeroSelectionWindow heroWin = new HeroSelectionWindow(_network);
                 heroWin.Show();
-                this.Hide();
+                this.Close();
             });
         }
 
@@ -39,15 +36,25 @@ namespace GameWPF
         {
             if (_isConnecting) return;
             _isConnecting = true;
-            StatusText.Text = "Поиск игры...";
+            StatusText.Text = "Подключение...";
 
             _network.OnConnectionFailed -= HandleConnectionFailed;
             _network.OnConnectionFailed += HandleConnectionFailed;
 
-            _network.OnStateReceived -= HandleStateReceived;
-            _network.OnStateReceived += HandleStateReceived;
+            _network.OnConnected -= HandleConnected;
+            _network.OnConnected += HandleConnected;
 
             _network.ConnectClient(IpBox.Text.Trim(), 8888);
+        }
+
+        private void HandleConnected()
+        {
+            _network.OnConnected -= HandleConnected;
+            Dispatcher.Invoke(() => {
+                HeroSelectionWindow heroWin = new HeroSelectionWindow(_network);
+                heroWin.Show();
+                this.Close();
+            });
         }
 
         private void HandleConnectionFailed(string errorMsg)
@@ -61,18 +68,9 @@ namespace GameWPF
             });
         }
 
-        private void HandleStateReceived(NetworkGameInfo info)
-        {
-            _network.OnStateReceived -= HandleStateReceived;
-            Dispatcher.Invoke(() => {
-                GameWindow gameWin = new GameWindow(info, _network);
-                gameWin.Show();
-                this.Hide();
-            });
-        }
-
         private void Back_Click(object sender, RoutedEventArgs e)
         {
+            if (Application.Current.MainWindow != null) Application.Current.MainWindow.Show();
             this.Close();
         }
     }

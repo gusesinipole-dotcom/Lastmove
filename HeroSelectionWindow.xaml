@@ -10,6 +10,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0" Text="Выберите своего героя" 
@@ -57,12 +58,14 @@
             </ListBox.ItemTemplate>
         </ListBox>
 
+        <!-- Статус (Ожидание Хоста) -->
+        <TextBlock x:Name="StatusText" Grid.Row="2" Text="" FontSize="16" Foreground="#00BFFF" FontStyle="Italic" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+
         <!-- Кнопки -->
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,15,0,0">
             <Button Content="Назад" Width="120" Height="40" Click="Back_Click" Background="#5B2222" Foreground="White" Margin="0,0,20,0"/>
-            <!-- НОВАЯ КНОПКА -->
             <Button Content="Случайный герой" Width="180" Height="40" Click="Random_Click" Background="#3A3F4B" Foreground="White" Margin="0,0,20,0"/>
-            <Button Content="Далее к режимам" Width="200" Height="40" Click="Next_Click" Background="#224422" Foreground="White" FontWeight="Bold"/>
+            <Button x:Name="NextButton" Content="Далее к режимам" Width="200" Height="40" Click="Next_Click" Background="#224422" Foreground="White" FontWeight="Bold"/>
         </StackPanel>
     </Grid>
 </Window>

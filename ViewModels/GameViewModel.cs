@@ -27,7 +27,6 @@ namespace GameWPF.ViewModels
 
         public bool IsMyTurn { get; private set; }
 
-        // СВОЙСТВА ДЛЯ ИНТЕРФЕЙСА
         public string MyHeroName { get; private set; }
         public string EnemyHeroName { get; private set; }
         public string ModifierText { get; private set; }
@@ -60,7 +59,11 @@ namespace GameWPF.ViewModels
 
             _engine.StateChanged += OnEngineStateChanged;
 
-            if (IsHost) _network.OnActionReceived += OnClientAction;
+            if (IsHost)
+            {
+                _network.OnActionReceived += OnClientAction;
+                _network.OnClientConnected += () => { SendStateToClient(); };
+            }
 
             InitCollections();
             _engine.StartGame();
@@ -70,10 +73,9 @@ namespace GameWPF.ViewModels
         public GameViewModel(NetworkManager network, NetworkGameInfo info)
         {
             _network = network;
-            _network.OnStateReceived += OnStateReceived;
-
-            UpdateFromRemote(info);
             InitCollections();
+            _network.OnStateReceived += OnStateReceived;
+            UpdateFromRemote(info);
         }
 
         private void InitCollections()
@@ -87,8 +89,6 @@ namespace GameWPF.ViewModels
             ClickMyMinionCommand = new RelayCommand<MinionViewModel>(ClickMyMinion);
             ClickEnemyMinionCommand = new RelayCommand<MinionViewModel>(ClickEnemyMinion);
             ClickEnemyHeroCommand = new RelayCommand(ClickEnemyHero);
-
-            RefreshUI();
         }
 
         private void OnClientAction(string actionName, object payload)
@@ -147,7 +147,7 @@ namespace GameWPF.ViewModels
 
         private void RefreshUI()
         {
-            if (_me == null) return;
+            if (_me == null || MyHand == null) return;
 
             MyHand.Clear();
             foreach (var c in _me.Hand.Cards)
@@ -193,6 +193,9 @@ namespace GameWPF.ViewModels
             OnPropertyChanged("MyHeroName"); OnPropertyChanged("EnemyHeroName"); OnPropertyChanged("ModifierText");
             OnPropertyChanged("MyHealth"); OnPropertyChanged("MyMana"); OnPropertyChanged("MyDeck");
             OnPropertyChanged("EnemyHealth"); OnPropertyChanged("EnemyMana"); OnPropertyChanged("EnemyDeck"); OnPropertyChanged("StatusText");
+
+            // ЭТО ЗАСТАВИТ КНОПКУ ОБНОВИТЬСЯ
+            CommandManager.InvalidateRequerySuggested();
         }
 
         private void PlayCard(CardViewModel card)

@@ -7,6 +7,9 @@
         Background="#20232A" Foreground="White"
         ResizeMode="CanResize">
     <Window.Resources>
+        <!-- Конвертер для скрытия кнопки Рестарт -->
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
         <Style TargetType="Button">
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="Background" Value="#3A3F4B"/>
@@ -30,10 +33,15 @@
             <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,10">
                 <Button Content="Справка" Width="100" Height="30" Click="Help_Click" Background="#4B3F3A"/>
                 <Button Content="Настройки" Width="100" Height="30" Click="Settings_Click" Background="#3A3F4B"/>
-                <Button Content="Рестарт" Width="100" Height="30" Click="Restart_Click" Background="#3A3F4B"/>
+
+                <!-- Кнопка скрывается, если это сетевая игра -->
+                <Button Content="Рестарт" Width="100" Height="30" Click="Restart_Click" Background="#3A3F4B"
+                        Visibility="{Binding IsLocalGame, Converter={StaticResource BoolToVis}}"/>
+
                 <Button Content="В главное меню" Width="150" Height="30" Click="BackToMenu_Click" Background="#5B2222"/>
             </StackPanel>
 
+            <!-- ВРАГ -->
             <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,6">
                 <Button Width="160" Height="70" Command="{Binding ClickEnemyHeroCommand}" Background="#5B2222">
                     <StackPanel>
@@ -50,6 +58,7 @@
                 </StackPanel>
             </StackPanel>
 
+            <!-- СТОЛ ВРАГА -->
             <Border Grid.Row="2" BorderBrush="#444" BorderThickness="1" Margin="0,4">
                 <ItemsControl ItemsSource="{Binding EnemyBoard}">
                     <ItemsControl.ItemsPanel>
@@ -83,6 +92,7 @@
                 </ItemsControl>
             </Border>
 
+            <!-- МОЙ СТОЛ -->
             <Border Grid.Row="3" BorderBrush="#444" BorderThickness="1" Margin="0,4">
                 <ItemsControl ItemsSource="{Binding MyBoard}">
                     <ItemsControl.ItemsPanel>
@@ -126,6 +136,7 @@
                 </ItemsControl>
             </Border>
 
+            <!-- МОЙ ГЕРОЙ -->
             <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,6">
                 <Button Width="160" Height="70" Background="#224422" IsHitTestVisible="False">
                     <StackPanel>
@@ -137,6 +148,7 @@
                 <TextBlock Text="{Binding MyDeck, StringFormat=Колода: {0}}" VerticalAlignment="Center" Margin="10,0"/>
             </StackPanel>
 
+            <!-- РУКА -->
             <Border Grid.Row="5" BorderBrush="#444" BorderThickness="1">
                 <ItemsControl ItemsSource="{Binding MyHand}">
                     <ItemsControl.ItemsPanel>
@@ -200,6 +212,7 @@
             </StackPanel>
         </Grid>
 
+        <!-- ЭКРАН ПОБЕДЫ -->
         <Grid Background="#CC000000">
             <Grid.Style>
                 <Style TargetType="Grid">
@@ -214,7 +227,6 @@
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                 <TextBlock Text="{Binding WinnerMessage}" FontFamily="Impact" FontSize="72" Foreground="#FFD700" HorizontalAlignment="Center" Margin="0,0,0,30"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <Button Content="Рестарт" Width="150" Height="50" Click="Restart_Click" Background="#3A3F4B" Foreground="White" FontSize="20" Margin="0,0,20,0"/>
                     <Button Content="В главное меню" Width="150" Height="50" Click="BackToMenu_Click" Background="#5B2222" Foreground="White" FontSize="20"/>
                 </StackPanel>
             </StackPanel>

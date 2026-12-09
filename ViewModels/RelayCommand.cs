@@ -15,9 +15,15 @@ namespace GameWPF.ViewModels
         }
 
         public bool CanExecute(object p) { return _canExecute == null || _canExecute(); }
+
         public void Execute(object p) { _execute(); }
-        public event EventHandler CanExecuteChanged;
-        public void RaiseCanExecuteChanged() { if (CanExecuteChanged != null) CanExecuteChanged(this, EventArgs.Empty); }
+
+        // ЭТА ЧАСТЬ КРИТИЧЕСКИ ВАЖНА ДЛЯ ОБНОВЛЕНИЯ КНОПОК
+        public event EventHandler CanExecuteChanged
+        {
+            add { CommandManager.RequerySuggested += value; }
+            remove { CommandManager.RequerySuggested -= value; }
+        }
     }
 
     public class RelayCommand<T> : ICommand
@@ -34,17 +40,20 @@ namespace GameWPF.ViewModels
         public bool CanExecute(object p)
         {
             if (_canExecute == null) return true;
-            if (p is T) return _canExecute((T)p);
+            if (p is T t) return _canExecute(t);
             return p == null && !typeof(T).IsValueType && _canExecute(default(T));
         }
 
         public void Execute(object p)
         {
-            if (p is T) _execute((T)p);
+            if (p is T t) _execute(t);
             else if (p == null && !typeof(T).IsValueType) _execute(default(T));
         }
 
-        public event EventHandler CanExecuteChanged;
-        public void RaiseCanExecuteChanged() { if (CanExecuteChanged != null) CanExecuteChanged(this, EventArgs.Empty); }
+        public event EventHandler CanExecuteChanged
+        {
+            add { CommandManager.RequerySuggested += value; }
+            remove { CommandManager.RequerySuggested -= value; }
+        }
     }
 }

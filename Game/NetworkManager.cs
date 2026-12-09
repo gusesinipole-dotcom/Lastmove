@@ -23,13 +23,13 @@ namespace GameWPF.Game
         public event Action<NetworkGameInfo> OnStateReceived;
         public event Action<string, object> OnActionReceived;
         public event Action OnClientConnected;
+        public event Action OnConnected; // НОВОЕ: Событие для Клиента
         public event Action<string> OnConnectionFailed;
 
         private TcpListener _listener;
         private TcpClient _client;
         private NetworkStream _stream;
-
-        private bool _connectionFinished = false; // Флаг для защиты от двойных срабатываний
+        private bool _connectionFinished = false;
 
         public void StartHost(int port)
         {
@@ -50,14 +50,12 @@ namespace GameWPF.Game
             _client = new TcpClient();
             _connectionFinished = false;
 
-            // Создаем жесткий таймер на 3 секунды
             Timer timeoutTimer = new Timer((state) =>
             {
                 if (!_connectionFinished)
                 {
                     _connectionFinished = true;
                     try { _client.Close(); } catch { }
-                    // Вызываем ошибку в UI потоке
                     System.Windows.Application.Current.Dispatcher.Invoke(() =>
                     {
                         OnConnectionFailed?.Invoke("Не удалось найти игру (превышено время ожидания).");
@@ -67,7 +65,6 @@ namespace GameWPF.Game
 
             try
             {
-                // Запускаем асинхронное подключение
                 _client.BeginConnect(ip, port, (ar) =>
                 {
                     if (_connectionFinished) return;
@@ -76,9 +73,13 @@ namespace GameWPF.Game
                     {
                         _client.EndConnect(ar);
                         _connectionFinished = true;
-                        timeoutTimer.Change(Timeout.Infinite, Timeout.Infinite); // Останавливаем таймер
+                        timeoutTimer.Change(Timeout.Infinite, Timeout.Infinite);
 
                         _stream = _client.GetStream();
+                        System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                        {
+                            OnConnected?.Invoke(); // Сообщаем, что подключились
+                        });
                         _ = ReadLoopAsync();
                     }
                     catch (Exception)
