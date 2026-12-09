@@ -35,7 +35,6 @@
             </StackPanel>
 
             <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,6">
-                <!-- ВРАГ (Имя героя и HP) -->
                 <Button Width="160" Height="70" Command="{Binding ClickEnemyHeroCommand}" Background="#5B2222">
                     <StackPanel>
                         <TextBlock Text="{Binding EnemyHeroName}" HorizontalAlignment="Center" FontWeight="Bold" Foreground="#FFD700" FontSize="14"/>
@@ -44,14 +43,13 @@
                 </Button>
                 <TextBlock Text="{Binding EnemyMana, StringFormat=Мана: {0}}" Foreground="#00BFFF" FontWeight="Bold" FontSize="16" VerticalAlignment="Center" Margin="10,0"/>
                 <TextBlock Text="{Binding EnemyDeck, StringFormat=Колода: {0}}" VerticalAlignment="Center" Margin="10,0"/>
+
                 <StackPanel VerticalAlignment="Center" Margin="30,0">
                     <TextBlock Text="{Binding StatusText}" FontStyle="Italic" FontSize="16" Foreground="#87CEFA"/>
-                    <!-- Текст модификатора -->
                     <TextBlock Text="{Binding ModifierText}" FontSize="12" Foreground="#AAA" Margin="0,2,0,0"/>
                 </StackPanel>
             </StackPanel>
 
-            <!-- Вражеский стол -->
             <Border Grid.Row="2" BorderBrush="#444" BorderThickness="1" Margin="0,4">
                 <ItemsControl ItemsSource="{Binding EnemyBoard}">
                     <ItemsControl.ItemsPanel>
@@ -85,7 +83,6 @@
                 </ItemsControl>
             </Border>
 
-            <!-- Мой стол -->
             <Border Grid.Row="3" BorderBrush="#444" BorderThickness="1" Margin="0,4">
                 <ItemsControl ItemsSource="{Binding MyBoard}">
                     <ItemsControl.ItemsPanel>
@@ -129,7 +126,6 @@
                 </ItemsControl>
             </Border>
 
-            <!-- МОЙ ГЕРОЙ (Имя героя и HP) -->
             <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,6">
                 <Button Width="160" Height="70" Background="#224422" IsHitTestVisible="False">
                     <StackPanel>
@@ -141,7 +137,6 @@
                 <TextBlock Text="{Binding MyDeck, StringFormat=Колода: {0}}" VerticalAlignment="Center" Margin="10,0"/>
             </StackPanel>
 
-            <!-- Рука -->
             <Border Grid.Row="5" BorderBrush="#444" BorderThickness="1">
                 <ItemsControl ItemsSource="{Binding MyHand}">
                     <ItemsControl.ItemsPanel>
@@ -205,7 +200,6 @@
             </StackPanel>
         </Grid>
 
-        <!-- Экран победы -->
         <Grid Background="#CC000000">
             <Grid.Style>
                 <Style TargetType="Grid">

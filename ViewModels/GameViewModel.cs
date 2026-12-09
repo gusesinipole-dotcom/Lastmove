@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using GameWPF.Game;
@@ -19,11 +20,14 @@ namespace GameWPF.ViewModels
 
         public bool IsHost { get { return _network != null && _network.Role == NetworkRole.Host; } }
         public bool IsClient { get { return _network != null && _network.Role == NetworkRole.Client; } }
+        public bool IsLocalGame { get { return _network == null; } }
 
         private PlayerState _me;
         private PlayerState _opponent;
 
         public bool IsMyTurn { get; private set; }
+
+        // СВОЙСТВА ДЛЯ ИНТЕРФЕЙСА
         public string MyHeroName { get; private set; }
         public string EnemyHeroName { get; private set; }
         public string ModifierText { get; private set; }
@@ -38,7 +42,6 @@ namespace GameWPF.ViewModels
         public ICommand ClickEnemyMinionCommand { get; private set; }
         public ICommand ClickEnemyHeroCommand { get; private set; }
 
-        // КОНСТРУКТОР ДЛЯ ХОСТА (Локальная игра или Создатель сети)
         public GameViewModel(NetworkManager network, List<GameModifier> modifiers, HeroDefinition p1Hero, HeroDefinition p2Hero)
         {
             _network = network;
@@ -52,6 +55,8 @@ namespace GameWPF.ViewModels
 
             _me = _state.Player1;
             _opponent = _state.Player2;
+            MyHeroName = _me.Hero.Name;
+            EnemyHeroName = _opponent.Hero.Name;
 
             _engine.StateChanged += OnEngineStateChanged;
 
@@ -62,7 +67,6 @@ namespace GameWPF.ViewModels
             SendStateToClient();
         }
 
-        // КОНСТРУКТОР ДЛЯ КЛИЕНТА (Подключившийся игрок)
         public GameViewModel(NetworkManager network, NetworkGameInfo info)
         {
             _network = network;
@@ -87,7 +91,6 @@ namespace GameWPF.ViewModels
             RefreshUI();
         }
 
-        // --- СЕТЕВЫЕ МЕТОДЫ ---
         private void OnClientAction(string actionName, object payload)
         {
             if (!IsHost) return;
@@ -122,8 +125,8 @@ namespace GameWPF.ViewModels
             if (!IsClient) return;
 
             _state = info.State;
-            _me = _state.Player2;     // Клиент всегда Второй игрок
-            _opponent = _state.Player1; // Хост всегда Первый
+            _me = _state.Player2;
+            _opponent = _state.Player1;
 
             IsMyTurn = _state.CurrentPlayer == _me;
             ModifierText = info.ModifierText;
@@ -133,7 +136,6 @@ namespace GameWPF.ViewModels
             RefreshUI();
         }
 
-        // --- ЛОКАЛЬНАЯ ЛОГИКА ---
         private void OnEngineStateChanged()
         {
             IsMyTurn = _engine.State.CurrentPlayer == _me;
@@ -208,8 +210,20 @@ namespace GameWPF.ViewModels
             if (!IsMyTurn) return;
             _selectedAttackerId = null;
 
-            if (IsClient) _network.SendAction("EndTurn", null);
-            else { _engine.EndTurn(); SendStateToClient(); }
+            if (IsClient)
+            {
+                _network.SendAction("EndTurn", null);
+            }
+            else
+            {
+                _engine.EndTurn();
+                SendStateToClient();
+
+                if (IsLocalGame && !_engine.State.IsGameOver)
+                {
+                    RunBotTurnAsync();
+                }
+            }
         }
 
         private void ClickMyMinion(MinionViewModel m)
@@ -240,7 +254,79 @@ namespace GameWPF.ViewModels
             _selectedAttackerId = null;
         }
 
-        // Свойства
+        private async void RunBotTurnAsync()
+        {
+            await Task.Delay(800);
+            var bot = _engine.State.CurrentPlayer;
+            var enemy = _engine.State.Player1;
+            if (bot != _opponent) return;
+
+            bool acted = true;
+            while (acted && !_engine.State.IsGameOver)
+            {
+                acted = false;
+                var playableCards = bot.Hand.Cards
+                    .Select((card, index) => new { card, index })
+                    .Where(x => bot.CanPlay(x.card.Definition))
+                    .OrderByDescending(x => x.card.Definition.Cost)
+                    .ToList();
+
+                if (playableCards.Count > 0)
+                {
+                    _engine.PlayCard(playableCards.First().index);
+                    acted = true;
+                    await Task.Delay(500);
+                }
+            }
+
+            var botBoard = bot.Board.ToList();
+            foreach (var minion in botBoard)
+            {
+                if (_engine.State.IsGameOver) break;
+                if (!minion.CanAttack) continue;
+
+                var enemyBoard = enemy.Board.ToList();
+                var taunts = enemyBoard.Where(m => m.HasTaunt).ToList();
+
+                int totalAttack = bot.Board.Where(m => m.CanAttack).Sum(m => m.Attack);
+                if (taunts.Count == 0 && totalAttack >= enemy.Health)
+                {
+                    _engine.Attack(minion.Id, enemy.Id);
+                    await Task.Delay(600);
+                    continue;
+                }
+
+                if (taunts.Count > 0)
+                {
+                    var safeTrade = taunts.FirstOrDefault(t => minion.Attack >= t.Health && minion.Health > t.Attack);
+                    if (safeTrade != null) _engine.Attack(minion.Id, safeTrade.Id);
+                    else
+                    {
+                        var weakestTaunt = taunts.OrderBy(t => t.Health).First();
+                        _engine.Attack(minion.Id, weakestTaunt.Id);
+                    }
+                }
+                else
+                {
+                    var bestTrade = enemyBoard
+                        .Where(m => minion.Attack >= m.Health && minion.Health > m.Attack)
+                        .OrderByDescending(m => m.Attack)
+                        .FirstOrDefault();
+
+                    if (bestTrade != null) _engine.Attack(minion.Id, bestTrade.Id);
+                    else _engine.Attack(minion.Id, enemy.Id);
+                }
+                await Task.Delay(600);
+            }
+
+            if (!_engine.State.IsGameOver)
+            {
+                _engine.EndTurn();
+                _selectedAttackerId = null;
+                SendStateToClient();
+            }
+        }
+
         private int _myHealth; public int MyHealth { get { return _myHealth; } set { _myHealth = value; OnPropertyChanged(); } }
         private int _enemyHealth; public int EnemyHealth { get { return _enemyHealth; } set { _enemyHealth = value; OnPropertyChanged(); } }
         private string _myMana; public string MyMana { get { return _myMana; } set { _myMana = value; OnPropertyChanged(); } }

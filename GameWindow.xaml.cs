@@ -13,7 +13,7 @@ namespace GameWPF
         private HeroDefinition _botHero;
         private NetworkManager _network;
 
-        // Конструктор для Хоста / Локальной игры
+        // Конструктор для Локальной игры и Хоста
         public GameWindow(List<GameModifier> modifiers, HeroDefinition p1Hero, HeroDefinition p2Hero, NetworkManager network = null)
         {
             InitializeComponent();
