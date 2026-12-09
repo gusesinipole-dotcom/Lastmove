@@ -1,10 +1,12 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace GameWPF.Game
 {
+    [Serializable]
     public class Hand
     {
-        public const int MaxSize = 7; // ИЗМЕНЕНО: теперь максимум 7 карт
+        public const int MaxSize = 7;
         private List<CardInstance> _cards = new List<CardInstance>();
 
         public List<CardInstance> Cards { get { return _cards; } }

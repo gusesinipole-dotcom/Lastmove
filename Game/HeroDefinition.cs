@@ -1,5 +1,8 @@
-﻿namespace GameWPF.Game
+﻿using System;
+
+namespace GameWPF.Game
 {
+    [Serializable]
     public class HeroDefinition
     {
         public string Name { get; set; }
@@ -8,13 +11,11 @@
         public int ExtraCards { get; set; }
         public int BonusSpellDamage { get; set; }
         public int HealPerTurn { get; set; }
-
-        // НОВЫЕ СПОСОБНОСТИ
-        public int MinionAttackBonus { get; set; }  // Бафф атаки всех призываемых существ
-        public int MinionHealthBonus { get; set; }  // Бафф здоровья всех призываемых существ
-        public int ManaGrowth { get; set; }         // Сколько маны прибавляется за ход (по умолчанию 2)
-        public int ExtraDrawPerTurn { get; set; }   // Сколько доп. карт берет за ход
-        public int StartingMana { get; set; }       // Стартовая мана
+        public int MinionAttackBonus { get; set; }
+        public int MinionHealthBonus { get; set; }
+        public int ManaGrowth { get; set; }
+        public int ExtraDrawPerTurn { get; set; }
+        public int StartingMana { get; set; }
 
         public HeroDefinition(string name, string desc, int hp, int extraCards = 0, int bonusSpell = 0,
             int heal = 0, int minionAtk = 0, int minionHp = 0, int manaGrowth = 2, int extraDraw = 0, int startMana = 0)

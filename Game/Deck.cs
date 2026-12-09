@@ -4,9 +4,11 @@ using System.Linq;
 
 namespace GameWPF.Game
 {
+    [Serializable]
     public class Deck
     {
         private List<CardDefinition> _cards;
+        [NonSerialized]
         private Random _random;
 
         public int Count { get { return _cards.Count; } }
@@ -19,6 +21,7 @@ namespace GameWPF.Game
 
         public void Shuffle()
         {
+            if (_random == null) _random = new Random();
             for (int i = _cards.Count - 1; i > 0; i--)
             {
                 int j = _random.Next(i + 1);

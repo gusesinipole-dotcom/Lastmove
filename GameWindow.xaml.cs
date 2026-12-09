@@ -11,51 +11,39 @@ namespace GameWPF
         private List<GameModifier> _currentModifiers;
         private HeroDefinition _playerHero;
         private HeroDefinition _botHero;
+        private NetworkManager _network;
 
-        public GameWindow(List<GameModifier> modifiers, HeroDefinition p1Hero, HeroDefinition p2Hero)
+        // Конструктор для Хоста / Локальной игры
+        public GameWindow(List<GameModifier> modifiers, HeroDefinition p1Hero, HeroDefinition p2Hero, NetworkManager network = null)
         {
             InitializeComponent();
             _currentModifiers = modifiers;
             _playerHero = p1Hero;
             _botHero = p2Hero;
+            _network = network;
 
             App.ApplyScreenModeToAllWindows();
             this.Closing += GameWindow_Closing;
 
-            // Теперь ViewModel сама знает про модификаторы и героев
-            DataContext = new GameViewModel(_currentModifiers, _playerHero, _botHero);
+            DataContext = new GameViewModel(_network, _currentModifiers, _playerHero, _botHero);
         }
 
-        private void Help_Click(object sender, RoutedEventArgs e)
+        // Конструктор для Клиента
+        public GameWindow(NetworkGameInfo info, NetworkManager network)
         {
-            HelpWindow help = new HelpWindow();
-            help.Owner = this;
-            help.ShowDialog();
+            InitializeComponent();
+            _network = network;
+
+            App.ApplyScreenModeToAllWindows();
+            this.Closing += GameWindow_Closing;
+
+            DataContext = new GameViewModel(_network, info);
         }
 
-        private void Settings_Click(object sender, RoutedEventArgs e)
-        {
-            SettingsWindow settings = new SettingsWindow();
-            settings.Owner = this;
-            settings.Show();
-            this.Hide();
-        }
-
-        private void GameWindow_Closing(object sender, CancelEventArgs e)
-        {
-            if (Application.Current.MainWindow != null)
-                Application.Current.MainWindow.Show();
-        }
-
-        private void Restart_Click(object sender, RoutedEventArgs e)
-        {
-            // Пересоздаем ViewModel с ТЕМИ ЖЕ модификаторами и героями
-            DataContext = new GameViewModel(_currentModifiers, _playerHero, _botHero);
-        }
-
-        private void BackToMenu_Click(object sender, RoutedEventArgs e)
-        {
-            this.Close();
-        }
+        private void Help_Click(object sender, RoutedEventArgs e) { HelpWindow h = new HelpWindow { Owner = this }; h.ShowDialog(); }
+        private void Settings_Click(object sender, RoutedEventArgs e) { SettingsWindow s = new SettingsWindow { Owner = this }; s.Show(); this.Hide(); }
+        private void GameWindow_Closing(object sender, CancelEventArgs e) { if (Application.Current.MainWindow != null) Application.Current.MainWindow.Show(); }
+        private void Restart_Click(object sender, RoutedEventArgs e) { if (_network == null) DataContext = new GameViewModel(null, _currentModifiers, _playerHero, _botHero); }
+        private void BackToMenu_Click(object sender, RoutedEventArgs e) { this.Close(); }
     }
 }

@@ -20,17 +20,17 @@ namespace GameWPF
 
             foreach (Window window in windows)
             {
-                // ДОБАВЛЕНЫ AllCardsWindow И AllModifiersWindow
+                // Добавлен MultiplayerWindow
                 if (window is MainWindow || window is SettingsWindow || window is GameWindow ||
                     window is ModifierSelectionWindow || window is HeroSelectionWindow ||
-                    window is AllCardsWindow || window is AllModifiersWindow)
+                    window is AllCardsWindow || window is AllModifiersWindow || window is MultiplayerWindow)
                 {
-                    if (AppSettings.Current.ScreenMode == 1)
+                    if (AppSettings.Current.ScreenMode == 1) // 1 = ПОЛНОЭКРАННЫЙ
                     {
                         window.WindowStyle = WindowStyle.None;
                         window.WindowState = WindowState.Maximized;
                     }
-                    else
+                    else // 0 = ОКОННЫЙ
                     {
                         window.WindowState = WindowState.Normal;
                         window.WindowStyle = WindowStyle.SingleBorderWindow;
@@ -42,7 +42,9 @@ namespace GameWPF
                         else if (window is HeroSelectionWindow) { window.Width = 800; window.Height = 550; }
                         else if (window is AllCardsWindow) { window.Width = 1000; window.Height = 700; }
                         else if (window is AllModifiersWindow) { window.Width = 700; window.Height = 500; }
+                        else if (window is MultiplayerWindow) { window.Width = 500; window.Height = 400; } // Размер окна сети
 
+                        // Центрирование
                         double screenWidth = SystemParameters.WorkArea.Width;
                         double screenHeight = SystemParameters.WorkArea.Height;
 

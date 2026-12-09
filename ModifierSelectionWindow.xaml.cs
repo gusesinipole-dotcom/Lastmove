@@ -16,12 +16,14 @@ namespace GameWPF
 
         private HeroDefinition _playerHero;
         private HeroDefinition _botHero;
+        private NetworkManager _network;
 
-        public ModifierSelectionWindow(HeroDefinition playerHero, HeroDefinition botHero)
+        public ModifierSelectionWindow(HeroDefinition playerHero, HeroDefinition botHero, NetworkManager network = null)
         {
             InitializeComponent();
             _playerHero = playerHero;
             _botHero = botHero;
+            _network = network;
 
             this.Closing += ModifierWindow_Closing;
             App.ApplyScreenModeToAllWindows();
@@ -41,29 +43,28 @@ namespace GameWPF
             Slot1Name.Text = _selectedModifier.Name;
             Slot1Desc.Text = _selectedModifier.Description;
 
-            // Настраиваем только масштабирование (БЕЗ сдвигов!)
-            ScaleTransform scale = new ScaleTransform(0.7, 0.7); // Начинаем с 70% размера
+            // Настраиваем масштабирование (появление из центра)
+            ScaleTransform scale = new ScaleTransform(0.7, 0.7);
 
             ResultPanel.RenderTransform = scale;
-            ResultPanel.RenderTransformOrigin = new Point(0.5, 0.5); // Строго по центру панели!
+            ResultPanel.RenderTransformOrigin = new Point(0.5, 0.5); // По центру панели
 
-            // Длительность анимации - 1.2 секунды (плавно)
+            // Длительность анимации - 1.2 секунды
             TimeSpan duration = TimeSpan.FromMilliseconds(1200);
 
-            // Очень мягкая кривая замедления
+            // Мягкая кривая замедления
             QuinticEase easing = new QuinticEase { EasingMode = EasingMode.EaseOut };
 
-            // 1. Плавное проявление (Fade In)
+            // Плавное проявление (Fade In)
             DoubleAnimation fadeIn = new DoubleAnimation(0, 1, duration) { EasingFunction = easing };
             ResultPanel.BeginAnimation(OpacityProperty, fadeIn);
 
-            // 2. Плавное увеличение из центра (Scale)
+            // Плавное увеличение из центра
             DoubleAnimation scaleX = new DoubleAnimation(0.7, 1.0, duration) { EasingFunction = easing };
             DoubleAnimation scaleY = new DoubleAnimation(0.7, 1.0, duration) { EasingFunction = easing };
             scale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleX);
             scale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleY);
 
-            // Включаем кнопку
             StartButton.IsEnabled = true;
         }
 
@@ -80,7 +81,7 @@ namespace GameWPF
             _isStartingGame = true;
             var modsList = new List<GameModifier> { _selectedModifier };
 
-            GameWindow game = new GameWindow(modsList, _playerHero, _botHero);
+            GameWindow game = new GameWindow(modsList, _playerHero, _botHero, _network);
             game.Show();
             this.Close();
         }

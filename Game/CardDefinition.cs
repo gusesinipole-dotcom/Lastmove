@@ -4,6 +4,7 @@ namespace GameWPF.Game
 {
     public enum CardType { Minion, Spell }
 
+    [Serializable]
     public class CardDefinition
     {
         public string Id { get; set; }
@@ -13,10 +14,9 @@ namespace GameWPF.Game
         public int Attack { get; set; }
         public int Health { get; set; }
         public string Text { get; set; }
-
         public bool HasTaunt { get; set; }
         public int SpellTargets { get; set; }
-        public bool IsHealing { get; set; } // НОВОЕ: если true, то лечит, а не бьет
+        public bool IsHealing { get; set; }
 
         public CardDefinition()
         {

@@ -2,6 +2,7 @@
 
 namespace GameWPF.Game
 {
+    [Serializable]
     public class CardInstance
     {
         public Guid Id { get; private set; }

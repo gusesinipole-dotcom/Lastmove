@@ -70,6 +70,7 @@
     <Compile Include="Game\HeroDefinition.cs" />
     <Compile Include="Game\IsExternalInit.cs.cs" />
     <Compile Include="Game\ModifierDatabase.cs" />
+    <Compile Include="Game\NetworkManager.cs" />
     <Compile Include="Game\WindowHelper.cs" />
     <Compile Include="HelpWindow.xaml.cs">
       <DependentUpon>HelpWindow.xaml</DependentUpon>
@@ -82,6 +83,9 @@
     </Compile>
     <Compile Include="ModifierSelectionWindow.xaml.cs">
       <DependentUpon>ModifierSelectionWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="MultiplayerWindow.xaml.cs">
+      <DependentUpon>MultiplayerWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="SettingsWindow.xaml.cs">
       <DependentUpon>SettingsWindow.xaml</DependentUpon>
@@ -150,6 +154,9 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="ModifierSelectionWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="MultiplayerWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="SettingsWindow.xaml">

@@ -21,8 +21,9 @@
             <Button Content="Играть против Бота" Height="50" Margin="0,0,0,12" Click="PlayVsBot_Click"
                     Background="#3A3F4B" Foreground="White" FontSize="20"/>
 
+            <!-- Кнопка теперь активная и светлая -->
             <Button Content="Играть по сети" Height="50" Margin="0,0,0,12" Click="PlayOnline_Click"
-                    Background="#2A2F3B" Foreground="#777" FontSize="20"/>
+                    Background="#3A3F4B" Foreground="White" FontSize="20"/>
 
             <Button Content="Настройки" Height="50" Margin="0,0,0,12" Click="Settings_Click"
                     Background="#3A3F4B" Foreground="White" FontSize="20"/>

@@ -22,15 +22,18 @@ namespace GameWPF
 
         private void PlayVsBot_Click(object sender, RoutedEventArgs e)
         {
-            // Теперь открываем окно выбора героя
-            HeroSelectionWindow heroWindow = new HeroSelectionWindow();
+            // Передаем null, так как это локальная игра (без сети)
+            HeroSelectionWindow heroWindow = new HeroSelectionWindow(null);
             heroWindow.Show();
             this.Hide();
         }
 
         private void PlayOnline_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Сетевой режим находится в разработке!", "В разработке", MessageBoxButton.OK, MessageBoxImage.Information);
+            // Открываем окно подключения по сети
+            MultiplayerWindow mpWindow = new MultiplayerWindow();
+            mpWindow.Show();
+            this.Hide();
         }
 
         private void Settings_Click(object sender, RoutedEventArgs e)
